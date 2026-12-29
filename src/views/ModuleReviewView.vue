@@ -1,16 +1,15 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
 import AlertBanner from '../components/AlertBanner.vue'
 import Icon from '../components/Icon.vue'
 import ModuleCard from '../components/ModuleCard.vue'
-import TopBar from '../components/TopBar.vue'
+import AppHeader from '../components/AppHeader.vue'
+import PlantSelector from '../components/PlantSelector.vue'
 import { useModuleReview } from '../composables/useModuleReview'
 import { lang, t } from '../i18n'
 import { openModuleEntry } from '../lib/navigation'
-import { session, signOut } from '../stores/session'
+import { session } from '../stores/session'
 
-const router = useRouter()
 const { plants, applied, modules, status, errorKey, init, apply, retry } = useModuleReview(session.user?.id)
 const entryNotice = ref(null)
 
@@ -46,28 +45,16 @@ function openModule(module) {
   entryNotice.value = null
   openModuleEntry(module.entryPath, module.plantIds)
 }
-
-async function leave() {
-  try {
-    await signOut()
-  } catch {
-    return router.replace({ name: 'login' })
-  }
-  return router.replace({ name: 'login' })
-}
 </script>
 
 <template>
   <div class="min-h-screen flex flex-col bg-bg-subtle">
-    <TopBar
-      v-if="session.user"
-      :user="session.user"
-      :plants="plants"
-      :applied-plants="applied"
-      :access-summary="accessSummary"
-      @apply-plants="apply"
-      @signout="leave"
-    />
+    <AppHeader v-if="session.user" :user="session.user" :access-summary="accessSummary">
+      <template #controls>
+        <div class="hidden sm:block h-6 w-px bg-border-default" aria-hidden="true"></div>
+        <PlantSelector :plants="plants" :applied="applied" @apply="apply" />
+      </template>
+    </AppHeader>
 
     <main class="flex-1 px-gutter-md sm:px-gutter-xl py-gutter-lg sm:py-gutter-xl">
       <div class="max-w-7xl mx-auto flex flex-col gap-gutter-xl">

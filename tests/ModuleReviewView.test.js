@@ -8,6 +8,7 @@ import ModuleReviewView from '../src/views/ModuleReviewView.vue'
 
 vi.mock('../src/api/auth', () => ({ login: vi.fn(), me: vi.fn(), logout: vi.fn(), forgotPassword: vi.fn() }))
 vi.mock('../src/api/plants', () => ({ myPlants: vi.fn() }))
+vi.mock('../src/api/rbac', () => ({ myPermissions: vi.fn() }))
 vi.mock('../src/api/modules', () => ({ review: vi.fn() }))
 vi.mock('../src/lib/navigation', () => ({ openModuleEntry: vi.fn() }))
 import * as authApi from '../src/api/auth'
@@ -37,6 +38,7 @@ async function mountView() {
     routes: [
       { path: '/', name: 'modules', component: ModuleReviewView },
       { path: '/login', name: 'login', component: { template: '<div id="login">login</div>' } },
+      { path: '/plants', name: 'plants', component: { template: '<div id="plants">plants</div>' } },
     ],
   })
   router.push('/')
@@ -59,6 +61,7 @@ beforeEach(() => {
   setLang('en')
   session.user = { id: 'u1', email: 'andi.rahmat@company.co.id', username: 'andi', full_name: 'Andi Rahmat' }
   session.status = 'authed'
+  session.permissions = []
   plantsApi.myPlants.mockResolvedValue(plants)
   modulesApi.review.mockImplementation(async (plantId) => catalogue[plantId])
 })
@@ -182,6 +185,16 @@ describe('ModuleReviewView', () => {
     expect(authApi.logout).toHaveBeenCalled()
     expect(session.status).toBe('guest')
     expect(router.currentRoute.value.name).toBe('login')
+  })
+
+  it('shows the Plant Management link only to users who can manage plants', async () => {
+    const plain = await mountView()
+    expect(plain.wrapper.find('[data-nav="plants"]').exists()).toBe(false)
+    plain.wrapper.unmount()
+    session.permissions = ['plant.manage']
+    const manager = await mountView()
+    expect(manager.wrapper.get('[data-nav="plants"]').text()).toBe('Plant Management')
+    expect(manager.wrapper.get('[data-nav="modules"]').text()).toBe('Module Review')
   })
 
   it('switches language in place', async () => {

@@ -35,7 +35,7 @@ src/
   lib/          # pure helpers
   router/       # guards: requiresAuth, guestOnly
   stores/       # session
-  views/        # LoginView, ModuleReviewView
+  views/        # LoginView, ModuleReviewView, PlantManagementView
 tests/
 ```
 
@@ -44,13 +44,16 @@ tests/
 - Login, forgot-password request, language switcher (EN/ID) and plant multi-select follow the Stitch designs.
 - Module Review calls `GET /modules/review?plant_id=&include_upcoming=true` once per selected plant and merges by module key.
 - SSO button renders only when `VITE_SSO_ENABLED=true`.
+- The session store holds the user's global permissions (`/rbac/me/permissions`). Routes declare `meta.permission`; the header shows a link only when the permission is present. The backend still enforces every call.
+- Plant Management (`/plants`, permission `plant.manage`): search and status filter are sent to the API, create/edit/activate/deactivate and a read-only members dialog. Deactivation always asks for confirmation and states how many users are affected.
+- Dialogs use `components/Modal.vue` (focus trap, Esc to close, focus restored).
 - Plant scope is remembered per user in `cpo.scope.plants.<userId>`.
 
 ## Open Questions
 
 - Entry point of each module app (`entry_path`) and how the plant scope is handed over (currently `?plants=<ids>`).
 - Module version and roadmap target text (not provided by the backend yet).
-- Administration screens (plants, users, access) from the User Management API.
+- Administration screens for users and access (User Management API); plants are done.
 - SSO start URL and callback contract.
 
 ## Definition of Done

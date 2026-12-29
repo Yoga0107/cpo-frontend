@@ -9,6 +9,7 @@ import LoginView from '../src/views/LoginView.vue'
 vi.mock('../src/api/auth', () => ({
   login: vi.fn(), me: vi.fn(), logout: vi.fn(), forgotPassword: vi.fn(),
 }))
+vi.mock('../src/api/rbac', () => ({ myPermissions: vi.fn().mockResolvedValue({ permissions: [] }) }))
 import * as authApi from '../src/api/auth'
 
 const user = { id: 'u1', email: 'a@x.co', username: 'andi', full_name: 'Andi', is_active: true }
