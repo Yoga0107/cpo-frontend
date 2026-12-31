@@ -24,7 +24,9 @@ export function useModuleReview(userId) {
 
   async function loadModules(runId) {
     if (!applied.value.length) {
-      modules.value = []
+      const items = await modulesApi.review(undefined)
+      if (runId !== run) return
+      modules.value = mergeModules([{ plantId: null, items }])
       status.value = 'ready'
       return
     }

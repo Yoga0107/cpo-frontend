@@ -9,13 +9,14 @@ export function mergeModules(results) {
         name: item.name,
         description: item.description,
         entryPath: null,
+        scope: item.scope || 'plant',
         status: item.status,
         plantIds: [],
       }
       if (ORDER[item.status] < ORDER[current.status]) current.status = item.status
       if (item.status === 'active') {
         current.entryPath = current.entryPath || item.entry_path
-        current.plantIds.push(plantId)
+        if (plantId) current.plantIds.push(plantId)
       }
       byKey.set(item.key, current)
     }

@@ -29,10 +29,10 @@ async function navigate(path) {
 describe('session permissions', () => {
   it('loads permissions together with the user', async () => {
     authApi.me.mockResolvedValue(user)
-    rbacApi.myPermissions.mockResolvedValue({ permissions: ['plant.manage'] })
+    rbacApi.myPermissions.mockResolvedValue({ permissions: ['plant_management.access'] })
     await ensureSession()
     expect(session.status).toBe('authed')
-    expect(can('plant.manage')).toBe(true)
+    expect(can('plant_management.access')).toBe(true)
     expect(can('rbac.manage')).toBe(false)
   })
 
@@ -46,11 +46,11 @@ describe('session permissions', () => {
 
   it('loads permissions on sign in and clears them on sign out', async () => {
     authApi.login.mockResolvedValue(user)
-    rbacApi.myPermissions.mockResolvedValue({ permissions: ['plant.manage'] })
+    rbacApi.myPermissions.mockResolvedValue({ permissions: ['plant_management.access'] })
     await signIn('a', 'pw', false)
-    expect(can('plant.manage')).toBe(true)
+    expect(can('plant_management.access')).toBe(true)
     clearSession()
-    expect(can('plant.manage')).toBe(false)
+    expect(can('plant_management.access')).toBe(false)
     expect(session.status).toBe('guest')
   })
 })
@@ -65,7 +65,7 @@ describe('route guards', () => {
 
   it('lets plant managers open Plant Management', async () => {
     authApi.me.mockResolvedValue(user)
-    rbacApi.myPermissions.mockResolvedValue({ permissions: ['plant.manage'] })
+    rbacApi.myPermissions.mockResolvedValue({ permissions: ['plant_management.access'] })
     expect((await navigate('/plants')).name).toBe('plants')
   })
 

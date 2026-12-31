@@ -66,3 +66,17 @@ describe('user helpers', () => {
     expect(displayName({ full_name: null, username: 'andi' })).toBe('andi')
   })
 })
+
+describe('mergeModules scope', () => {
+  it('keeps the scope and ignores a missing plant id', () => {
+    const merged = mergeModules([
+      { plantId: null, items: [{ key: 'plant_management', name: 'Plant Management', description: null, entry_path: '/plants', status: 'active', scope: 'global' }] },
+    ])
+    expect(merged[0]).toMatchObject({ scope: 'global', status: 'active', entryPath: '/plants', plantIds: [] })
+  })
+
+  it('defaults to plant scope', () => {
+    const merged = mergeModules([{ plantId: 'p1', items: [item('oee', 'OEE', 'active', '/oee')] }])
+    expect(merged[0].scope).toBe('plant')
+  })
+})

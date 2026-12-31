@@ -5,12 +5,14 @@ import Icon from '../components/Icon.vue'
 import ModuleCard from '../components/ModuleCard.vue'
 import AppHeader from '../components/AppHeader.vue'
 import PlantSelector from '../components/PlantSelector.vue'
+import { useRouter } from 'vue-router'
 import { useModuleReview } from '../composables/useModuleReview'
 import { lang, t } from '../i18n'
 import { openModuleEntry } from '../lib/navigation'
 import { session } from '../stores/session'
 
 const { plants, applied, modules, status, errorKey, init, apply, retry } = useModuleReview(session.user?.id)
+const router = useRouter()
 const entryNotice = ref(null)
 
 onMounted(init)
@@ -43,6 +45,10 @@ function openModule(module) {
     return
   }
   entryNotice.value = null
+  if (router.resolve(module.entryPath).name) {
+    router.push(module.entryPath)
+    return
+  }
   openModuleEntry(module.entryPath, module.plantIds)
 }
 </script>

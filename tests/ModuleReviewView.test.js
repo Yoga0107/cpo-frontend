@@ -63,7 +63,7 @@ beforeEach(() => {
   session.status = 'authed'
   session.permissions = []
   plantsApi.myPlants.mockResolvedValue(plants)
-  modulesApi.review.mockImplementation(async (plantId) => catalogue[plantId])
+  modulesApi.review.mockImplementation(async (plantId) => catalogue[plantId] ?? [])
 })
 
 describe('ModuleReviewView', () => {
@@ -143,7 +143,8 @@ describe('ModuleReviewView', () => {
     plantsApi.myPlants.mockResolvedValue([])
     const { wrapper } = await mountView()
     expect(wrapper.text()).toContain('You are not assigned to a plant yet')
-    expect(modulesApi.review).not.toHaveBeenCalled()
+    expect(modulesApi.review).toHaveBeenCalledTimes(1)
+    expect(modulesApi.review).toHaveBeenCalledWith(undefined)
   })
 
   it('explains when no module is available for the selected plants', async () => {
@@ -187,14 +188,39 @@ describe('ModuleReviewView', () => {
     expect(router.currentRoute.value.name).toBe('login')
   })
 
-  it('shows the Plant Management link only to users who can manage plants', async () => {
-    const plain = await mountView()
-    expect(plain.wrapper.find('[data-nav="plants"]').exists()).toBe(false)
-    plain.wrapper.unmount()
-    session.permissions = ['plant.manage']
-    const manager = await mountView()
-    expect(manager.wrapper.get('[data-nav="plants"]').text()).toBe('Plant Management')
-    expect(manager.wrapper.get('[data-nav="modules"]').text()).toBe('Module Review')
+  it('lists a global module even when the user has no plant and opens it inside the app', async () => {
+    plantsApi.myPlants.mockResolvedValue([])
+    modulesApi.review.mockResolvedValue([
+      { key: 'plant_management', name: 'Plant Management', description: null, entry_path: '/plants', status: 'active', scope: 'global' },
+    ])
+    const { wrapper, router } = await mountView()
+    expect(cards(wrapper)).toEqual(['plant_management'])
+    expect(wrapper.get('[data-module="plant_management"]').text()).toContain('Administration · all plants')
+    expect(wrapper.text()).not.toContain('You are not assigned to a plant yet')
+    await wrapper.get('[data-module="plant_management"] button').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.name).toBe('plants')
+    expect(openModuleEntry).not.toHaveBeenCalled()
+  })
+
+  it('keeps global modules visible when every plant is deselected', async () => {
+    modulesApi.review.mockImplementation(async (plantId) =>
+      plantId
+        ? catalogue[plantId]
+        : [{ key: 'plant_management', name: 'Plant Management', description: null, entry_path: '/plants', status: 'active', scope: 'global' }],
+    )
+    const { wrapper } = await mountView()
+    await wrapper.get('#plant-selector-btn').trigger('click')
+    for (const box of wrapper.findAll('#plant-dropdown input[type="checkbox"]')) await box.setValue(false)
+    await wrapper.findAll('#plant-dropdown button').find((b) => b.text() === 'Apply').trigger('click')
+    await flushPromises()
+    expect(cards(wrapper)).toEqual(['plant_management'])
+  })
+
+  it('has no Plant Management navigation link; it is a module card', async () => {
+    session.permissions = ['plant_management.access']
+    const { wrapper } = await mountView()
+    expect(wrapper.find('[data-nav]').exists()).toBe(false)
   })
 
   it('switches language in place', async () => {

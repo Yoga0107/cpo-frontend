@@ -50,13 +50,13 @@ beforeEach(() => {
   vi.clearAllMocks()
   setLang('en')
   session.user = { id: 'u1', email: 'admin@company.co.id', username: 'admin', full_name: 'Admin User' }
-  session.permissions = ['plant.manage']
+  session.permissions = ['plant_management.access']
   session.status = 'authed'
   plantsApi.listPlants.mockImplementation(async () => rows())
 })
 
 describe('PlantManagementView', () => {
-  it('lists plants with status and user counts and shows the navigation', async () => {
+  it('lists plants with status and user counts and links back to Module Review', async () => {
     const { wrapper } = await mountView()
     expect(plantsApi.listPlants).toHaveBeenCalledWith({ q: '', status: 'all' })
     expect(rowFor(wrapper, 'cikarang').text()).toContain('Plant Cikarang')
@@ -64,7 +64,8 @@ describe('PlantManagementView', () => {
     expect(rowFor(wrapper, 'cikarang').text()).toContain('3 users')
     expect(rowFor(wrapper, 'karawang').text()).toContain('Inactive')
     expect(rowFor(wrapper, 'karawang').text()).toContain('1 user')
-    expect(wrapper.get('[data-nav="plants"]').text()).toBe('Plant Management')
+    expect(wrapper.find('[data-nav="plants"]').exists()).toBe(false)
+    expect(wrapper.get('[data-nav="modules"]').text()).toBe('Module Review')
   })
 
   it('reloads with the chosen status filter', async () => {

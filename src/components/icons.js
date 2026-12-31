@@ -37,6 +37,7 @@ export const moduleIcons = {
   oee: 'speed',
   productivity: 'trending_up',
   ipmans: 'engineering',
+  plant_management: 'factory',
   qms: 'verified',
   quality: 'verified',
   energy: 'bolt',

@@ -56,6 +56,7 @@ export default {
   comingSoon: 'Coming Soon',
   availableIn: 'Available in {n} plant | Available in {n} plants',
   openModule: 'Open Module',
+  globalModuleNote: 'Administration · all plants',
   plantCountSuffix: 'plants selected',
   plantCountSingleSuffix: 'plant selected',
   noPlantSummary: 'No plant',

@@ -44,8 +44,9 @@ tests/
 - Login, forgot-password request, language switcher (EN/ID) and plant multi-select follow the Stitch designs.
 - Module Review calls `GET /modules/review?plant_id=&include_upcoming=true` once per selected plant and merges by module key.
 - SSO button renders only when `VITE_SSO_ENABLED=true`.
-- The session store holds the user's global permissions (`/rbac/me/permissions`). Routes declare `meta.permission`; the header shows a link only when the permission is present. The backend still enforces every call.
-- Plant Management (`/plants`, permission `plant.manage`): search and status filter are sent to the API, create/edit/activate/deactivate and a read-only members dialog. Deactivation always asks for confirmation and states how many users are affected.
+- The session store holds the user's global permissions (`/rbac/me/permissions`). Routes declare `meta.permission`; a route the user cannot open redirects to Module Review. The backend still enforces every call.
+- Plant Management is a module card on Module Review (global scope, shown even without a plant), not a menu link. Its route `/plants` needs `plant_management.access`. Entry paths that match an in-app route open with the router; others do a full navigation with `?plants=`. Module Review without any selected plant still requests the global modules.
+- Plant Management page (`/plants`): search and status filter are sent to the API, create/edit/activate/deactivate and a read-only members dialog. Deactivation always asks for confirmation and states how many users are affected.
 - Dialogs use `components/Modal.vue` (focus trap, Esc to close, focus restored).
 - Plant scope is remembered per user in `cpo.scope.plants.<userId>`.
 

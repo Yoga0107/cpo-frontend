@@ -43,7 +43,8 @@ const badge = computed(() => (props.module.status === 'in_development' ? t('stat
 
     <div class="pt-gutter-md border-t border-border-default flex items-center justify-between gap-gutter-sm">
       <span class="font-body text-body-sm text-text-secondary tabular-nums">
-        <template v-if="active">{{ t('availableIn', { n: module.plantIds.length }) }}</template>
+        <template v-if="active && module.scope === 'global'">{{ t('globalModuleNote') }}</template>
+        <template v-else-if="active">{{ t('availableIn', { n: module.plantIds.length }) }}</template>
         <template v-else>{{ module.description }}</template>
       </span>
       <button

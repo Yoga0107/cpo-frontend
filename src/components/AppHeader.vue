@@ -1,8 +1,8 @@
 <script setup>
 import { computed } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { t } from '../i18n'
-import { can, session, signOut } from '../stores/session'
+import { session, signOut } from '../stores/session'
 import BrandMark from './BrandMark.vue'
 import LangSwitcher from './LangSwitcher.vue'
 import UserMenu from './UserMenu.vue'
@@ -13,12 +13,11 @@ defineProps({
 })
 
 const router = useRouter()
+const route = useRoute()
 
-const links = computed(() => {
-  const items = [{ name: 'modules', label: t('navModules') }]
-  if (can('plant.manage')) items.push({ name: 'plants', label: t('navPlants') })
-  return session.status === 'authed' ? items : []
-})
+const links = computed(() =>
+  session.status === 'authed' && route.name !== 'modules' ? [{ name: 'modules', label: t('navModules') }] : [],
+)
 
 async function leave() {
   try {
@@ -35,7 +34,7 @@ async function leave() {
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-x-gutter-lg gap-y-gutter-12">
       <div class="flex flex-wrap items-center gap-x-gutter-xl gap-y-gutter-sm">
         <BrandMark tone="primary" badge-tone="light" compact />
-        <nav v-if="links.length > 1" :aria-label="t('navAriaLabel')" class="flex items-center gap-gutter-xs">
+        <nav v-if="links.length" :aria-label="t('navAriaLabel')" class="flex items-center gap-gutter-xs">
           <RouterLink
             v-for="link in links"
             :key="link.name"

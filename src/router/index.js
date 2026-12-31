@@ -14,7 +14,7 @@ export function createAppRouter(history = createWebHistory()) {
         path: '/plants',
         name: 'plants',
         component: PlantManagementView,
-        meta: { requiresAuth: true, permission: 'plant.manage' },
+        meta: { requiresAuth: true, permission: 'plant_management.access' },
       },
       { path: '/:rest(.*)*', redirect: '/' },
     ],

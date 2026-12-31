@@ -57,6 +57,7 @@ export default {
   comingSoon: 'Segera Hadir',
   availableIn: 'Tersedia di {n} plant | Tersedia di {n} plant',
   openModule: 'Buka Modul',
+  globalModuleNote: 'Administrasi · semua plant',
   plantCountSuffix: 'plant dipilih',
   plantCountSingleSuffix: 'plant dipilih',
   noPlantSummary: 'Belum ada plant',
